@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="AI VoiceGuard helps users understand synthetic voice scams.">
+  <title>AI VoiceGuard</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">VG</span>
+      <div>
+        <h1>AI VoiceGuard</h1>
+        <small>Voice scam awareness & detection</small>
+      </div>
+    </div>
+    <span class="status">BETA</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">YOUR VOICE. YOUR SECURITY.</p>
+      <h2>Think before you trust a voice.</h2>
+      <p>Learn how to recognise AI-generated voice scams and analyse suspicious audio.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Audio analysis</h2>
+      <p class="muted">Choose a suspicious audio recording to prepare it for analysis.</p>
+
+      <label class="upload-box" for="audioFile">
+        <span class="upload-icon">↑</span>
+        <strong>Select an audio file</strong>
+        <small>Choose an audio file from your phone</small>
+      </label>
+      <input id="audioFile" type="file" accept="audio/*" hidden>
+
+      <div id="audioInfo" class="audio-info" hidden>
+        <strong id="fileName"></strong>
+        <small id="fileSize"></small>
+        <audio id="audioPlayer" controls></audio>
+      </div>
+
+      <button id="analyseBtn" class="primary" disabled>
+        Analyse audio
+      </button>
+      <p id="analysisMessage" class="message" aria-live="polite">
+        AI detection service is not connected yet.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Record a voice sample</h2>
+      <p class="muted">Record audio on your device for later analysis.</p>
+      <div class="record-row">
+        <span id="recordStatus">Not recording</span>
+        <button id="recordBtn" class="secondary">Start recording</button>
+      </div>
+      <audio id="recordedPlayer" controls hidden></audio>
+    </section>
+
+    <section class="panel">
+      <h2>Stay protected</h2>
+      <div class="tip">
+        <span>01</span>
+        <p>Never send money just because a familiar voice asks you to.</p>
+      </div>
+      <div class="tip">
+        <span>02</span>
+        <p>Call the person back using a number you already trust.</p>
+      </div>
+      <div class="tip">
+        <span>03</span>
+        <p>Use a family verification phrase for urgent requests.</p>
+      </div>
+      <div class="tip">
+        <span>04</span>
+        <p>Do not share OTPs, passwords or banking details over a call.</p>
+      </div>
+    </section>
+
+    <section class="disclaimer">
+      <strong>Important safety note</strong>
+      <p>AI audio detection can make mistakes. A result is not proof that a person is genuine or that a recording is fraudulent.</p>
+    </section>
+  </main>
+
+  <footer>AI VoiceGuard · Student Project</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
