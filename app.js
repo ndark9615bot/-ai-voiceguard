@@ -1,4 +1,6 @@
 
+const API_URL = "https://ai-voiceguard.onrender.com";
+
 const audioFile = document.getElementById("audioFile");
 const audioInfo = document.getElementById("audioInfo");
 const fileName = document.getElementById("fileName");
@@ -22,6 +24,12 @@ audioFile.addEventListener("change", () => {
     return;
   }
 
+  if (file.size > 15 * 1024 * 1024) {
+    analysisMessage.textContent = "File is too large. Maximum size is 15 MB.";
+    audioFile.value = "";
+    return;
+  }
+
   if (selectedAudioUrl) {
     URL.revokeObjectURL(selectedAudioUrl);
   }
@@ -37,14 +45,59 @@ audioFile.addEventListener("change", () => {
   analyseBtn.disabled = false;
 
   analysisMessage.textContent =
-    "Audio selected. Detection backend is not connected yet.";
+    "Audio selected. Ready to upload to VoiceGuard.";
 });
 
-analyseBtn.addEventListener("click", () => {
-  analysisMessage.textContent =
-    "Detection is not available yet. We will connect the trained AI model in a later stage.";
+// CONNECT TO BACKEND
+analyseBtn.addEventListener("click", async () => {
+  const file = audioFile.files[0];
+
+  if (!file) {
+    analysisMessage.textContent = "Please select an audio file first.";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("audio", file);
+
+  analyseBtn.disabled = true;
+  analysisMessage.textContent = "Uploading audio to VoiceGuard...";
+
+  try {
+    const response = await fetch(`${API_URL}/detect`, {
+      method: "POST",
+      body: formData
+    });
+
+    const result = await response.json();
+
+    console.log("VoiceGuard API response:", result);
+
+    if (response.ok) {
+      analysisMessage.textContent =
+        result.message || "Audio received by the backend.";
+    } else if (
+      response.status === 503 &&
+      result.status === "model_not_connected"
+    ) {
+      analysisMessage.textContent =
+        "Upload reached the backend successfully! AI detection model is not connected yet.";
+    } else {
+      analysisMessage.textContent =
+        result.message || result.error || "Backend returned an error.";
+    }
+
+  } catch (error) {
+    console.error("VoiceGuard error:", error);
+
+    analysisMessage.textContent =
+      "Connection failed. Check your internet and try again.";
+  } finally {
+    analyseBtn.disabled = false;
+  }
 });
 
+// MICROPHONE RECORDING
 const recordBtn = document.getElementById("recordBtn");
 const recordStatus = document.getElementById("recordStatus");
 const recordedPlayer = document.getElementById("recordedPlayer");
@@ -93,11 +146,13 @@ recordBtn.addEventListener("click", async () => {
     recordBtn.textContent = "Stop recording";
 
   } catch (error) {
+    console.error(error);
     recordStatus.textContent =
       "Microphone permission denied or unavailable.";
   }
 });
 
+// SERVICE WORKER
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
