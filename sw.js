@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "voiceguard-v1";
+const CACHE_NAME = "voiceguard-v2";
 
 const APP_FILES = [
   "./",
@@ -35,6 +35,30 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
+  const url = new URL(event.request.url);
+
+  // Always check the network first for app.js and HTML.
+  if (
+    url.pathname.endsWith("/app.js") ||
+    url.pathname.endsWith("/index.html") ||
+    url.pathname.endsWith("/")
+  ) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME)
+              .then(cache => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for other static assets.
   event.respondWith(
     caches.match(event.request).then(cached => {
       return cached || fetch(event.request);
